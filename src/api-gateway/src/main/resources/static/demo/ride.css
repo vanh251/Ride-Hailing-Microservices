@@ -246,3 +246,37 @@ small, .muted { color: var(--muted); }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* Passenger, driver and login refinements; preserve the existing layout. */
+.ride-ui {
+  --green: #286348;
+  --green-strong: #1e4d38;
+  --green-soft: #edf3ef;
+  --ink: #27312b;
+  --ink-2: #48554c;
+  --muted: #657069;
+  --line: #dce2db;
+  --ground: #f6f7f4;
+  --amber: #9a681f;
+  --amber-soft: #f8efdf;
+  --red: #b84238;
+  --red-soft: #faece9;
+  --shadow: 0 4px 18px rgb(39 49 43 / 9%);
+  color: var(--ink);
+  background: var(--ground);
+  font-size: 14px;
+}
+.ride-ui h1 { font-weight: 600; }
+.ride-ui .btn { font-size: 14px; font-weight: 600; transition: background-color .15s, border-color .15s; }
+.ride-ui .btn:hover:not(:disabled), .ride-ui .btn:active:not(:disabled), .ride-ui .chip:hover { transform: none; }
+.ride-ui .btn.primary { box-shadow: none; }
+.ride-ui .status-pill { font-size: 12px; font-weight: 600; }
+.ride-ui .status-pill.live::before { animation: none; }
+.ride-ui .status-pill.neutral { color: var(--muted); background: #eef0ec; }
+.ride-ui .job.incoming { border-color: var(--amber); animation: none; box-shadow: none; }
+.ride-ui .field, .ride-ui .muted, .ride-ui .inbox li { font-size: 14px; line-height: 1.6; }
+.ride-ui .field input, .ride-ui .field select, .ride-ui .route-field input { font-size: 14px; }
+.ride-ui .hint, .ride-ui .auth-foot, .ride-ui .demo-accounts { font-size: 12px; line-height: 1.6; }
+.ride-ui .role-chip { font-weight: 500; }
+.ride-ui .auth-copy h1 { font-weight: 600; }
+.ride-ui .auth-visual::after { background: linear-gradient(180deg, rgb(30 77 56 / 0%) 35%, rgb(30 60 44 / 85%)); }

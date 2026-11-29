@@ -3,16 +3,18 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Đi · Kiểm thử đồng thời</title>
-  <meta name="description" content="Hai hành khách đặt cùng lúc khi chỉ có một tài xế: chỉ một chuyến được gán.">
+  <title>Đi · Ghép chuyến Ninh Bình</title>
+  <meta name="description" content="Hai hành khách đặt cùng lúc với điểm đón riêng biệt tại Ninh Bình khi chỉ có một tài xế: chỉ một chuyến được gán.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
   <link rel="stylesheet" href="./ride.css">
+  <link rel="stylesheet" href="./demo.css">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+
 </head>
-<body class="app">
+<body class="app demo-app">
   <svg class="svg-defs" aria-hidden="true"><defs>
     <symbol id="i-car" viewBox="0 0 24 24"><path d="m5 11 2-5.5h10L19 11M4 11h16v7H4zM7 18v2m10-2v2M7.5 14.5h1m7 0h1"/></symbol>
     <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8M10 20a2 2 0 0 0 4 0"/></symbol>
@@ -21,54 +23,184 @@
     <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
   </defs></svg>
   <header class="topbar">
-    <a class="brand" href="index.html"><span class="brand-mark">đi</span>Đi · Kiểm thử đồng thời</a>
-    <div class="topbar-right"><a class="btn ghost small" href="login.html">Mở ứng dụng</a></div>
+    <a class="brand" href="index.html"><span class="brand-mark">đi</span><span>Ghép chuyến <small>Ninh Bình / Demo đồng thời</small></span></a>
+    <div class="topbar-right"><span class="demo-label">2 khách · 1 tài xế</span><a class="btn ghost small" href="login.html">Mở ứng dụng</a></div>
   </header>
   <main class="stage">
-    <div id="map" class="map" aria-label="Bản đồ vùng kiểm thử"></div>
+    <div class="map-panel">
+      <div class="map-heading"><div><span class="eyebrow">KHU VỰC GHÉP CHUYẾN</span><h2 id="map-zone">Trung tâm Ninh Bình</h2></div><span class="map-note">Vị trí minh họa</span></div>
+      <div id="map" class="map" aria-label="Bản đồ ghép chuyến tại Ninh Bình"></div>
+      <div class="map-legend"><span><i class="legend-a"></i>Khách A</span><span><i class="legend-b"></i>Khách B</span><span><i class="legend-driver"></i>Tài xế</span><span>Đường nét đứt nối điểm đón → đến</span></div>
+    </div>
     <section class="sheet" aria-labelledby="title">
       <div class="sheet-section">
-        <h1 id="title">Hai hành khách, một tài xế</h1>
-        <p class="muted">Hai hành khách đặt xe cùng lúc tại cùng điểm đón, trong vùng chỉ có một tài xế. Kết quả đúng: chỉ một chuyến được gán; chuyến kia tiếp tục tìm và tự hủy sau 60 giây.</p>
+        <span class="eyebrow">KIỂM THỬ ĐỒNG THỜI</span><h1 id="title">Hai khách, một tài xế.</h1>
+        <p class="muted">Hai yêu cầu đặt xe được gửi cùng lúc. Theo dõi xem tài xế được ghép với khách nào.</p>
+        <p class="scenario-note">Kết quả mong đợi: một khách có xe, khách còn lại tiếp tục tìm và tự hủy sau 60 giây.</p>
+      </div>
+
+      <div class="sheet-section" style="padding-top: 0; padding-bottom: 0;">
+        <div class="zone-select-wrap">
+          <label for="zone-select">Khu vực chạy demo</label>
+          <select id="zone-select">
+            <option value="0">Trung tâm Ninh Bình</option>
+            <option value="1">Tam Cốc – Bích Động</option>
+            <option value="2">Tràng An – Hoa Lư</option>
+            <option value="3">Bái Đính – Gia Sinh</option>
+          </select>
+        </div>
       </div>
 
       <ol class="steps">
-        <li><button id="prepare" class="btn primary block">1. Chuẩn bị tài khoản và tài xế</button></li>
-        <li><button id="race" class="btn primary block" disabled>2. Gửi đồng thời A + B</button></li>
-        <li><button id="cleanup" class="btn ghost block" disabled>3. Dọn dẹp sau kiểm thử</button></li>
+        <li><button id="prepare" class="btn primary block">1. Chuẩn bị demo</button></li>
+        <li><button id="race" class="btn primary block" disabled>2. Đặt xe cùng lúc</button></li>
+        <li><button id="cleanup" class="btn ghost block" disabled>3. Dọn dẹp demo</button></li>
       </ol>
 
-      <div id="verdict" class="verdict">Chưa chạy kiểm thử.</div>
+      <div id="verdict" class="verdict" role="status" aria-live="polite">Chưa bắt đầu. Chuẩn bị demo để tạo hai khách và một tài xế.</div>
 
+      <h2 class="section-title">Khách hàng &amp; tài xế</h2>
       <div class="race-grid">
-        <div class="race-card"><small>Hành khách A</small><strong id="trip-a">—</strong><span id="trip-a-id" class="mono"></span></div>
-        <div class="race-card"><small>Hành khách B</small><strong id="trip-b">—</strong><span id="trip-b-id" class="mono"></span></div>
-        <div class="race-card wide"><small>Tài xế kiểm thử</small><strong id="driver-state">—</strong><span id="driver-id" class="mono"></span></div>
+        <div class="race-card customer-a">
+          <small><span class="person-mark">A</span> Khách hàng A</small>
+          <strong id="trip-a">—</strong>
+          <span id="trip-a-id" class="mono"></span>
+          <div id="trip-a-driver" class="assigned-driver-tag"></div>
+          <div id="route-a" class="route-meta"></div>
+        </div>
+        <div class="race-card customer-b">
+          <small><span class="person-mark">B</span> Khách hàng B</small>
+          <strong id="trip-b">—</strong>
+          <span id="trip-b-id" class="mono"></span>
+          <div id="trip-b-driver" class="assigned-driver-tag"></div>
+          <div id="route-b" class="route-meta"></div>
+        </div>
+        <div class="race-card wide">
+          <small><svg class="icon"><use href="#i-car"/></svg> Tài xế demo · Toyota Vios</small>
+          <strong id="driver-state">—</strong>
+          <span id="driver-id" class="mono"></span>
+          <div id="route-driver" class="route-meta"></div>
+        </div>
       </div>
 
-      <div class="sheet-section">
-        <h2>Đối chiếu trong database</h2>
-        <div class="command"><code id="db-command">SELECT driver_id,status,reserved_for_trip,version FROM drivers WHERE status IN ('RESERVED','BUSY');</code><button id="copy" class="btn ghost small">Copy</button></div>
+      <details class="technical"><summary>Đối chiếu database</summary>
+        <div class="command"><code id="db-command">SELECT driver_id,status,reserved_for_trip,version FROM drivers WHERE status IN ('RESERVED','BUSY');</code><button id="copy" class="btn ghost small">Sao chép</button></div>
         <p class="hint">Chạy trong driver_db: tài xế chỉ giữ đúng một chuyến.</p>
-      </div>
+      </details>
 
-      <div class="sheet-section">
-        <h2>Nhật ký</h2>
+      <details class="technical"><summary>Nhật ký yêu cầu</summary>
         <ul id="log" class="log"><li class="empty">Chưa có thao tác.</li></ul>
-      </div>
+      </details>
     </section>
   </main>
   <div id="toasts" class="toasts" aria-live="polite"></div>
 
   <script type="module">
     import {request, bookPair, raceOutcome} from './client.mjs';
-    import {$, esc, toast, makeMap, pinIcon} from './ride.mjs';
+    import {$, esc, toast, makeMap} from './ride.mjs';
     import {sessionFrom, statusText} from './ride-core.mjs';
 
     const PASSWORD = 'Demo@123456';
-    const map = makeMap($('map'), [12, 108], 6);
+    // Khởi tạo bản đồ mặc định tại trung tâm Ninh Bình
+    const map = makeMap($('map'), [20.2506, 105.9745], 13);
     const layer = L.layerGroup().addTo(map);
     let run = null, polling = null, busy = false;
+    let zoneBounds = null;
+    const fitZone = () => {
+      if (zoneBounds) map.fitBounds(zoneBounds, {padding: [45, 45], maxZoom: 15, animate: false});
+    };
+    new ResizeObserver(() => {
+      map.invalidateSize({pan: false});
+      fitZone();
+    }).observe($('map'));
+
+    // Approximate demo points; each pair of pickups is close to its single driver.
+    const NINH_BINH_ZONES = [
+      {
+        name: 'Trung tâm Ninh Bình',
+        driver: {address: 'Khu vực đường Trần Hưng Đạo, Ninh Bình', lat: 20.2506, lng: 105.9745},
+        a: {
+          pickup: {address: 'Khu vực ga Ninh Bình', latitude: 20.2412, longitude: 105.9758},
+          destination: {address: 'Khu vực phố cổ Hoa Lư', latitude: 20.2635, longitude: 105.9696}
+        },
+        b: {
+          pickup: {address: 'Khu vực cầu Non Nước', latitude: 20.2585, longitude: 105.9825},
+          destination: {address: 'Khu vực quảng trường Đinh Tiên Hoàng', latitude: 20.2720, longitude: 105.9770}
+        }
+      },
+      {
+        name: 'Tam Cốc – Bích Động',
+        driver: {address: 'Khu vực trung tâm Tam Cốc', lat: 20.2150, lng: 105.9380},
+        a: {
+          pickup: {address: 'Khu vực bến thuyền Tam Cốc', latitude: 20.2161, longitude: 105.9370},
+          destination: {address: 'Khu vực chùa Bích Động', latitude: 20.2174, longitude: 105.9145}
+        },
+        b: {
+          pickup: {address: 'Khu vực Văn Lâm, Tam Cốc', latitude: 20.2118, longitude: 105.9415},
+          destination: {address: 'Khu vực Thái Vi', latitude: 20.2250, longitude: 105.9310}
+        }
+      },
+      {
+        name: 'Tràng An – Hoa Lư',
+        driver: {address: 'Khu vực đường Tràng An', lat: 20.2560, lng: 105.9230},
+        a: {
+          pickup: {address: 'Khu vực bến thuyền Tràng An', latitude: 20.2505, longitude: 105.9182},
+          destination: {address: 'Khu vực cố đô Hoa Lư', latitude: 20.2842, longitude: 105.9087}
+        },
+        b: {
+          pickup: {address: 'Khu vực Ninh Xuân', latitude: 20.2470, longitude: 105.9320},
+          destination: {address: 'Khu vực Trường Yên', latitude: 20.2900, longitude: 105.9170}
+        }
+      },
+      {
+        name: 'Bái Đính – Gia Sinh',
+        driver: {address: 'Khu vực Gia Sinh, Ninh Bình', lat: 20.3260, lng: 105.8640},
+        a: {
+          pickup: {address: 'Khu vực chùa Bái Đính', latitude: 20.3255, longitude: 105.8625},
+          destination: {address: 'Khu vực Gia Sinh', latitude: 20.3320, longitude: 105.8760}
+        },
+        b: {
+          pickup: {address: 'Khu vực bãi xe Bái Đính', latitude: 20.3215, longitude: 105.8700},
+          destination: {address: 'Khu vực Gia Trung', latitude: 20.3450, longitude: 105.8840}
+        }
+      }
+    ];
+
+    function makeCustomPin(lat, lng, text, badgeClass, tooltipTitle, tooltipAddress) {
+      const html = `<div class="custom-pin ${badgeClass}"><span>${text}</span></div>`;
+      const icon = L.divIcon({
+        className: 'custom-pin-wrap',
+        html,
+        iconSize: [28, 28],
+        iconAnchor: [14, 14]
+      });
+      const marker = L.marker([lat, lng], {icon});
+      marker.bindTooltip(`<strong>${tooltipTitle}</strong><br><small>${tooltipAddress}</small>`, {
+        permanent: false,
+        direction: 'top',
+        offset: [0, -12],
+        className: `tip-custom tip-${badgeClass}`
+      });
+      return marker;
+    }
+
+    function makeDriverPin(lat, lng, tooltipTitle, tooltipAddress) {
+      const html = `<div class="custom-pin pin-driver"><svg class="icon"><use href="#i-car"/></svg></div>`;
+      const icon = L.divIcon({
+        className: 'custom-pin-wrap',
+        html,
+        iconSize: [34, 34],
+        iconAnchor: [17, 17]
+      });
+      const marker = L.marker([lat, lng], {icon});
+      marker.bindTooltip(`<strong>${tooltipTitle}</strong><br><small>${tooltipAddress}</small>`, {
+        permanent: false,
+        direction: 'bottom',
+        offset: [0, 14],
+        className: 'tip-custom tip-driver'
+      });
+      return marker;
+    }
 
     function log(message, trace = '', error = false) {
       if ($('log').querySelector('.empty')) $('log').innerHTML = '';
@@ -93,6 +225,7 @@
       $('prepare').disabled = busy;
       $('race').disabled = busy || !run || Boolean(run.trips.a || run.trips.b);
       $('cleanup').disabled = busy || !run;
+      $('zone-select').disabled = busy || Boolean(run);
     }
 
     async function step(label, work) {
@@ -102,59 +235,127 @@
       finally { busy = false; controls(); }
     }
 
-    // A test area away from the seeded Hanoi drivers and from earlier runs, so the test driver is the only one in range
-    function testArea() {
-      const cell = crypto.getRandomValues(new Uint32Array(1))[0] % 400;
-      return {lat: 11.5 + Math.floor(cell / 20) * .05, lng: 107.5 + (cell % 20) * .05};
-    }
-
     async function account(slot, runId) {
       const email = `race.${slot}.${runId}@ds03.test`;
-      const body = {fullName: slot === 'driver' ? 'Tài xế kiểm thử' : `Hành khách ${slot.toUpperCase()}`, email, password: PASSWORD};
+      const body = {fullName: slot === 'driver' ? 'Tài xế kiểm thử duy nhất' : `Hành khách ${slot.toUpperCase()}`, email, password: PASSWORD};
       if (slot === 'driver') Object.assign(body, {
         licenseNumber: String(crypto.getRandomValues(new Uint32Array(1))[0]).padStart(12, '0'),
-        vehicle: {licensePlate: `51F-${String(crypto.getRandomValues(new Uint32Array(1))[0] % 100000).padStart(5, '0')}`, make: 'Toyota', model: 'Vios', color: 'Trắng', year: 2022, vehicleType: 'SEDAN'},
+        vehicle: {licensePlate: `35A-${String(crypto.getRandomValues(new Uint32Array(1))[0] % 100000).padStart(5, '0')}`, make: 'Toyota', model: 'Vios', color: 'Trắng', year: 2022, vehicleType: 'SEDAN'},
       });
       await call(`/api/auth/register/${slot === 'driver' ? 'driver' : 'passenger'}`, {method: 'POST', body});
       return sessionFrom(await call('/api/auth/login', {method: 'POST', body: {email, password: PASSWORD}}), email);
     }
 
+    function selectedZone() {
+      return NINH_BINH_ZONES[Number($('zone-select').value) || 0];
+    }
+
+    function showZone(zone) {
+      const spot = {latitude: zone.driver.lat, longitude: zone.driver.lng};
+      $('map-zone').textContent = zone.name;
+      layer.clearLayers();
+
+      // 1. Điểm đón & điểm đến của Khách A
+      makeCustomPin(zone.a.pickup.latitude, zone.a.pickup.longitude, 'Đón A', 'pin-pickup-a', 'Khách A: Điểm đón', zone.a.pickup.address).addTo(layer);
+      makeCustomPin(zone.a.destination.latitude, zone.a.destination.longitude, 'Đến A', 'pin-dest-a', 'Khách A: Điểm đến', zone.a.destination.address).addTo(layer);
+      L.polyline([[zone.a.pickup.latitude, zone.a.pickup.longitude], [zone.a.destination.latitude, zone.a.destination.longitude]], {
+        color: '#286348', weight: 3.5, opacity: 0.85, dashArray: '6, 8'
+      }).addTo(layer);
+
+      // 2. Điểm đón & điểm đến của Khách B (TÁCH RIÊNG BIỆT)
+      makeCustomPin(zone.b.pickup.latitude, zone.b.pickup.longitude, 'Đón B', 'pin-pickup-b', 'Khách B: Điểm đón', zone.b.pickup.address).addTo(layer);
+      makeCustomPin(zone.b.destination.latitude, zone.b.destination.longitude, 'Đến B', 'pin-dest-b', 'Khách B: Điểm đến', zone.b.destination.address).addTo(layer);
+      L.polyline([[zone.b.pickup.latitude, zone.b.pickup.longitude], [zone.b.destination.latitude, zone.b.destination.longitude]], {
+        color: '#a66b28', weight: 3.5, opacity: 0.85, dashArray: '6, 8'
+      }).addTo(layer);
+
+      // 3. Vị trí xe của tài xế kiểm thử
+      makeDriverPin(spot.latitude, spot.longitude, run ? 'Tài xế demo' : 'Vị trí tài xế dự kiến', zone.driver.address).addTo(layer);
+
+      // 4. Vòng tròn bán kính tìm kiếm 5km
+      L.circle([spot.latitude, spot.longitude], {
+        radius: 5000, color: '#718275', weight: 1, fillColor: '#718275', fillOpacity: 0.03, dashArray: '4, 6'
+      }).addTo(layer);
+
+      // Fit map bao quát cả 5 điểm
+      zoneBounds = L.latLngBounds([
+        [zone.a.pickup.latitude, zone.a.pickup.longitude],
+        [zone.a.destination.latitude, zone.a.destination.longitude],
+        [zone.b.pickup.latitude, zone.b.pickup.longitude],
+        [zone.b.destination.latitude, zone.b.destination.longitude],
+        [spot.latitude, spot.longitude]
+      ]);
+      fitZone();
+
+    }
+
+    $('zone-select').onchange = () => {
+      showZone(selectedZone());
+      render();
+    };
+
     $('prepare').onclick = () => step('Chuẩn bị', async () => {
       stopPolling();
       const runId = Date.now().toString(36);
-      const area = testArea();
+      let zoneIndex = parseInt($('zone-select').value, 10) || 0;
+      let zone = NINH_BINH_ZONES[zoneIndex];
+
+      // Đảm bảo khu vực không bị tồn đọng tài xế AVAILABLE từ lần chạy trước
+      const checkBefore = await call(`/api/drivers/available?latitude=${zone.driver.lat}&longitude=${zone.driver.lng}&radiusKm=8&size=50`);
+      if (Array.isArray(checkBefore) && checkBefore.length > 0) {
+        // Tìm zone sạch trong Ninh Bình
+        for (let i = 0; i < NINH_BINH_ZONES.length; i++) {
+          const candidate = NINH_BINH_ZONES[i];
+          const test = await call(`/api/drivers/available?latitude=${candidate.driver.lat}&longitude=${candidate.driver.lng}&radiusKm=8&size=50`);
+          if (Array.isArray(test) && test.length === 0) {
+            zone = candidate;
+            zoneIndex = i;
+            $('zone-select').value = String(i);
+            break;
+          }
+        }
+      }
+
       const sessions = {};
       for (const slot of ['a', 'b', 'driver']) sessions[slot] = await account(slot, runId);
       const driverId = sessions.driver.userId;
-      const spot = {latitude: area.lat + .0003, longitude: area.lng + .0003};
+
+      // Đặt vị trí tài xế vào khu vực Ninh Bình đã chọn
+      const spot = {latitude: zone.driver.lat, longitude: zone.driver.lng};
       await call(`/api/drivers/${driverId}/location`, {method: 'PATCH', body: spot, session: sessions.driver});
       await call(`/api/drivers/${driverId}/status`, {method: 'PATCH', body: {status: 'AVAILABLE'}, session: sessions.driver});
-      const nearby = await call(`/api/drivers/available?latitude=${area.lat}&longitude=${area.lng}&radiusKm=5&size=50`);
-      if (!Array.isArray(nearby) || nearby.length !== 1 || nearby[0].id !== driverId)
-        throw new Error(`Vùng kiểm thử có ${nearby?.length ?? 0} tài xế sẵn sàng, cần đúng 1. Bấm Chuẩn bị lại.`);
-      run = {area, sessions, driverId, trips: {}, driver: null};
-      layer.clearLayers();
-      L.marker([area.lat, area.lng], {icon: pinIcon('pickup')}).addTo(layer);
-      L.marker([area.lat + .01, area.lng + .01], {icon: pinIcon('destination')}).addTo(layer);
-      L.marker([spot.latitude, spot.longitude], {icon: pinIcon('car')}).addTo(layer);
-      map.setView([area.lat + .004, area.lng + .004], 15);
+
+      // Kiểm tra bán kính 8km để đảm bảo duy nhất đúng 1 tài xế kiểm thử
+      const nearby = await call(`/api/drivers/available?latitude=${zone.driver.lat}&longitude=${zone.driver.lng}&radiusKm=8&size=50`);
+      if (!Array.isArray(nearby) || nearby.length !== 1 || nearby[0].id !== driverId) {
+        throw new Error(`Khu vực kiểm thử phát hiện có ${nearby?.length ?? 0} tài xế sẵn sàng (cần đúng 1 để kiểm tra tranh chấp). Hãy bấm Dọn dẹp hoặc chọn khu vực khác.`);
+      }
+
+      run = {zone, sessions, driverId, trips: {}, driver: null};
+      showZone(zone);
+
       $('verdict').className = 'verdict';
-      $('verdict').textContent = 'Sẵn sàng: vùng kiểm thử có đúng một tài xế AVAILABLE.';
+      $('verdict').textContent = `Sẵn sàng tại ${zone.name}. Bấm Đặt xe cùng lúc để bắt đầu ghép chuyến.`;
       render();
-      log(`Đã tạo hành khách A, B và tài xế ${driverId.slice(0, 8)} tại (${area.lat.toFixed(2)}, ${area.lng.toFixed(2)})`);
-      toast('Đã chuẩn bị xong', 'Một tài xế sẵn sàng, hai hành khách đã đăng nhập.', 'success');
+      log(`Đã chuẩn bị tại ${zone.name}: Khách A, Khách B và Tài xế duy nhất (${driverId.slice(0, 8)})`);
+      toast('Đã chuẩn bị xong', `Khu vực: ${zone.name}. Sẵn sàng gửi 2 yêu cầu đồng thời.`, 'success');
     });
 
     $('race').onclick = () => step('Gửi đồng thời', async () => {
-      const {area, sessions} = run;
-      const payload = {
-        pickup: {address: 'Điểm đón kiểm thử', latitude: area.lat, longitude: area.lng},
-        destination: {address: 'Điểm đến kiểm thử', latitude: area.lat + .01, longitude: area.lng + .01},
+      const {zone, sessions} = run;
+      const payloads = {
+        a: { pickup: zone.a.pickup, destination: zone.a.destination },
+        b: { pickup: zone.b.pickup, destination: zone.b.destination }
       };
-      const results = await bookPair(['a', 'b'], payload, (slot, body) => call('/api/trips', {method: 'POST', body, session: sessions[slot]}));
+
+      const results = await bookPair(['a', 'b'], payloads, (slot, bodies) => {
+        const body = bodies[slot] || bodies;
+        return call('/api/trips', {method: 'POST', body, session: sessions[slot]});
+      });
+
       results.forEach((result, i) => { if (result.status === 'fulfilled') run.trips['ab'[i]] = result.value; });
       if (results.some(r => r.status === 'rejected')) throw new Error('Một yêu cầu đặt xe thất bại, xem nhật ký.');
-      toast('Đã gửi hai yêu cầu cùng lúc', 'Đang chờ Matching và Driver xác nhận.', 'info');
+      toast('Đã gửi hai yêu cầu cùng lúc', 'Khách A và Khách B đang cùng tranh chấp tài xế.', 'info');
       startPolling();
     });
 
@@ -166,16 +367,15 @@
         if (trip && ['SEARCHING', 'ASSIGNING', 'ASSIGNED'].includes(trip.status))
           await call(`/api/trips/${trip.tripId}/cancel`, {method: 'POST', body: {reason: 'Dọn dẹp kiểm thử đồng thời'}, session: sessions[slot]}).catch(() => {});
       }
-      // The driver is released asynchronously by TripCancelled; wait for it before going offline
       for (let i = 0; i < 20; i++) {
         const driver = await call(`/api/drivers/${driverId}`, {session: sessions.driver});
         if (['AVAILABLE', 'OFFLINE'].includes(driver.status)) break;
         await new Promise(r => setTimeout(r, 1000));
       }
       await call(`/api/drivers/${driverId}/status`, {method: 'PATCH', body: {status: 'OFFLINE'}, session: sessions.driver});
-      run = null; layer.clearLayers(); render();
+      run = null; showZone(selectedZone()); render();
       $('verdict').className = 'verdict';
-      $('verdict').textContent = 'Đã dọn dẹp: hủy các chuyến còn mở và chuyển tài xế kiểm thử sang OFFLINE.';
+      $('verdict').textContent = 'Đã dọn dẹp: hủy các chuyến và chuyển tài xế sang OFFLINE.';
       toast('Đã dọn dẹp', 'Có thể chạy lần kiểm thử mới.', 'success');
     });
 
@@ -207,32 +407,89 @@
           const outcome = raceOutcome([a, b], driver);
           if (outcome !== reported && outcome !== 'waiting') {
             reported = outcome;
-            if (outcome === 'exclusive') toast('Kiểm thử đạt', 'Chỉ một chuyến được gán tài xế.', 'success');
-            else toast('Phát hiện lỗi', 'Cùng một tài xế được gán cho cả hai chuyến.', 'error');
+            if (outcome === 'exclusive') toast('Kiểm thử đạt', 'Chỉ duy nhất một chuyến giành được tài xế.', 'success');
+            else if (outcome === 'conflict') toast('Phát hiện lỗi', 'Cùng một tài xế bị gán cho cả hai chuyến.', 'error');
           }
           render(outcome);
-          // Keep watching until the losing trip has given up (CANCELLED after the 60 s search deadline)
           if ((outcome === 'conflict') || [a, b].every(t => ['ASSIGNED', 'IN_PROGRESS', 'CANCELLED'].includes(t.status)) || Date.now() - started > 120000) stopPolling();
-        } catch { /* logged by call(); the next tick retries */ }
+        } catch { /* next tick retries */ }
       }, 1000);
     }
 
     function render(outcome = 'waiting') {
+      const zone = run?.zone || selectedZone();
+      const testDriverId = run?.driverId;
+
       for (const slot of ['a', 'b']) {
         const trip = run?.trips[slot];
-        $(`trip-${slot}`).textContent = trip ? `${statusText(trip.status)}${trip.driverId ? ' · có tài xế' : ''}` : '—';
-        $(`trip-${slot}-id`).textContent = trip ? trip.tripId : '';
+        let label = 'Chưa đặt xe';
+        let driverTag = '';
+        if (trip) {
+          const isWinner = trip.driverId && trip.driverId === testDriverId && ['ASSIGNED', 'IN_PROGRESS', 'COMPLETED', 'PAID'].includes(trip.status);
+          const hasDifferentDriver = trip.driverId && trip.driverId !== testDriverId;
+          
+          if (isWinner) {
+            label = `${statusText(trip.status)} · Đã ghép tài xế`;
+            driverTag = `Tài xế: ${trip.driverId.slice(0, 8)}... (Tài xế duy nhất)`;
+          } else if (hasDifferentDriver) {
+            label = `${statusText(trip.status)} · Nhận tài xế khác`;
+            driverTag = `Tài xế ngoài: ${trip.driverId.slice(0, 8)}...`;
+          } else if (trip.status === 'SEARCHING' || trip.status === 'ASSIGNING') {
+            label = `${statusText(trip.status)} · Đang tìm xe`;
+            driverTag = 'Chưa có tài xế nhận';
+          } else if (trip.status === 'CANCELLED' || !trip.driverId) {
+            label = `${statusText(trip.status)} · Không có tài xế`;
+            driverTag = 'Đã kết thúc tìm kiếm';
+          } else {
+            label = statusText(trip.status);
+          }
+        }
+        $(`trip-${slot}`).textContent = label;
+        $(`trip-${slot}-id`).textContent = trip ? `ID chuyến: ${trip.tripId}` : '';
+        $(`trip-${slot}-driver`).textContent = driverTag;
+        if (zone) {
+          $(`route-${slot}`).innerHTML = `
+            <div class="route-item"><span class="badge-dot dot-pickup-${slot}"></span> <strong>Đón:</strong> ${zone[slot].pickup.address}</div>
+            <div class="route-item"><span class="badge-dot dot-dest-${slot}"></span> <strong>Đến:</strong> ${zone[slot].destination.address}</div>
+          `;
+        } else {
+          $(`route-${slot}`).innerHTML = '';
+        }
       }
-      $('driver-state').textContent = run ? (run.driver?.status || 'AVAILABLE') : '—';
-      $('driver-id').textContent = run?.driverId || '';
-      if (run?.trips.a) {
-        $('verdict').className = `verdict ${outcome === 'exclusive' ? 'ok' : outcome === 'conflict' ? 'bad' : ''}`;
-        $('verdict').textContent = outcome === 'exclusive'
-          ? 'ĐẠT: chỉ một chuyến được gán tài xế; chuyến còn lại chưa có tài xế. Đối chiếu database bên dưới.'
-          : outcome === 'conflict' ? 'LỖI: cùng một tài xế được gán cho cả hai chuyến.' : 'Đang chờ Matching và Driver xác nhận…';
+      $('driver-state').textContent = run ? (run.driver?.status || 'AVAILABLE') : 'Chưa bật nhận chuyến';
+      $('driver-id').textContent = run?.driverId ? `ID: ${run.driverId}` : '';
+      if (zone) {
+        $('route-driver').innerHTML = `<div class="route-item"><span class="badge-dot dot-driver"></span> <strong>Vị trí:</strong> ${zone.driver.address}</div>`;
+      } else {
+        $('route-driver').innerHTML = '';
+      }
+
+      if (run?.trips.a && run?.trips.b) {
+        const tripA = run.trips.a;
+        const tripB = run.trips.b;
+        const bothHaveDrivers = tripA.driverId && tripB.driverId;
+        const sameDriver = bothHaveDrivers && tripA.driverId === tripB.driverId;
+        const differentDrivers = bothHaveDrivers && tripA.driverId !== tripB.driverId;
+
+        if (outcome === 'exclusive') {
+          $('verdict').className = 'verdict ok';
+          $('verdict').textContent = 'Đạt: tài xế chỉ được ghép với một khách. Khách còn lại tiếp tục tìm xe.';
+        } else if (sameDriver) {
+          $('verdict').className = 'verdict bad';
+          $('verdict').textContent = 'Lỗi: cùng một tài xế được ghép cho cả hai chuyến.';
+        } else if (differentDrivers) {
+          $('verdict').className = 'verdict bad';
+          $('verdict').textContent = 'CẢNH BÁO DỮ LIỆU: Cả 2 khách đều nhận được xe nhưng là 2 TÀI XẾ KHÁC NHAU (do còn tài xế cũ trong vùng). Vui lòng bấm "3. Dọn dẹp" rồi "1. Chuẩn bị lại".';
+        } else {
+          $('verdict').className = 'verdict';
+          $('verdict').textContent = 'Đang chờ Matching và Driver xác nhận…';
+        }
       }
       controls();
     }
+
+    showZone(selectedZone());
+    render();
   </script>
 </body>
 </html>

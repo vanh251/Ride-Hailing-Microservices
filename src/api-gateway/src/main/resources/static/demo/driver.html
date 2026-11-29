@@ -12,7 +12,7 @@
   <link rel="stylesheet" href="./ride.css">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 </head>
-<body class="app">
+<body class="app ride-ui">
   <svg class="svg-defs" aria-hidden="true"><defs>
     <symbol id="i-car" viewBox="0 0 24 24"><path d="m5 11 2-5.5h10L19 11M4 11h16v7H4zM7 18v2m10-2v2M7.5 14.5h1m7 0h1"/></symbol>
     <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8M10 20a2 2 0 0 0 4 0"/></symbol>
@@ -66,7 +66,7 @@
         </div>
         <div class="actions">
           <button id="accept" class="btn primary">Nhận chuyến</button>
-          <button id="start" class="btn primary">Đã đón khách, bắt đầu</button>
+          <button id="start" class="btn primary">Đã đón khách</button>
           <button id="complete" class="btn primary">Hoàn thành chuyến</button>
         </div>
       </div>
@@ -97,12 +97,12 @@
       const map = makeMap($('map'));
       const payments = paymentPanel(session);
       const JOB = {
-        ASSIGNED: ['Chuyến mới', 'Đến điểm đón hành khách', 'ok live'],
+        ASSIGNED: ['Có chuyến mới', 'Xem điểm đón và xác nhận nhận chuyến.', 'warn'],
         IN_PROGRESS: ['Đang chở khách', 'Đưa hành khách đến điểm đến', 'ok live'],
-        COMPLETED: ['Đã hoàn thành', 'Đang chờ hành khách thanh toán', 'warn live'],
-        PAID: ['Đã thanh toán', 'Chuyến đã kết thúc. Bạn có thể nhận chuyến tiếp theo.', 'ok'],
-        CANCELLED: ['Chuyến đã hủy', 'Hành khách hoặc hệ thống đã hủy chuyến.', 'bad'],
-        PAYMENT_FAILED: ['Thanh toán thất bại', 'Chuyến đã kết thúc nhưng chưa thu được tiền.', 'bad'],
+        COMPLETED: ['Chờ khách thanh toán', 'Chuyến đi hoàn thành. Đang chờ xác nhận thanh toán.', 'warn'],
+        PAID: ['Chuyến đi đã hoàn tất', 'Chuyến đã kết thúc. Bạn có thể nhận chuyến tiếp theo.', 'ok'],
+        CANCELLED: ['Chuyến đi đã hủy', 'Hành khách hoặc hệ thống đã hủy chuyến.', 'neutral'],
+        PAYMENT_FAILED: ['Chưa nhận được thanh toán', 'Vui lòng kiểm tra thông tin thanh toán hoặc liên hệ hỗ trợ.', 'bad'],
       };
       const NOTE_KIND = {DriverAssignmentConfirmed: 'success', PaymentSucceeded: 'success', TripCancelled: 'warn'};
       const STATUS = {AVAILABLE: ['Đang nhận chuyến', 'Hệ thống sẽ ghép bạn với hành khách gần nhất.'], OFFLINE: ['Ngoại tuyến', 'Đặt vị trí trên bản đồ để bắt đầu nhận chuyến.'],
@@ -161,9 +161,11 @@
         for (const kind of ['pickup', 'destination']) { tripMarkers[kind]?.remove(); delete tripMarkers[kind]; }
         line?.remove(); line = null;
         if (!show) return;
-        const [title, sub, pill] = JOB[trip.status] || [trip.status, '', ''];
+        const [title, sub, pill] = trip.status === 'ASSIGNED' && trip.acceptedAt
+          ? ['Đến điểm đón', 'Đón hành khách trước khi bắt đầu chuyến đi.', 'ok']
+          : (JOB[trip.status] || [trip.status, '', '']);
         $('job-pill').className = `status-pill ${pill}`;
-        $('job-pill').textContent = TERMINAL.has(trip.status) ? 'Đã kết thúc' : 'Đang diễn ra';
+        $('job-pill').textContent = trip.status === 'COMPLETED' ? 'Chờ thanh toán' : trip.status === 'ASSIGNED' && !trip.acceptedAt ? 'Chờ nhận chuyến' : TERMINAL.has(trip.status) ? 'Đã kết thúc' : 'Đang diễn ra';
         $('job-title').textContent = title;
         $('job-sub').textContent = sub;
         $('job').classList.toggle('incoming', trip.status === 'ASSIGNED' && !trip.acceptedAt);
@@ -191,8 +193,8 @@
         }
         // The road from Pricing when known, else a dotted straight line
         if (points.length === 2) line = road.points
-          ? L.polyline(road.points, {color: '#0a8f4f', weight: 6, opacity: .9, lineCap: 'round', lineJoin: 'round'}).addTo(map)
-          : L.polyline(points, {color: '#0a8f4f', weight: 5, opacity: .85, dashArray: '2 10', lineCap: 'round'}).addTo(map);
+          ? L.polyline(road.points, {color: '#286348', weight: 6, opacity: .9, lineCap: 'round', lineJoin: 'round'}).addTo(map)
+          : L.polyline(points, {color: '#286348', weight: 5, opacity: .85, dashArray: '2 10', lineCap: 'round'}).addTo(map);
       }
 
       function renderInbox(list) {
