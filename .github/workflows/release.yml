@@ -59,7 +59,9 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
 
       - name: Build (skip tests for release — already verified by CI)
-        run: ./gradlew clean build -x test --no-daemon
+        run: |
+          chmod +x ./gradlew
+          ./gradlew clean build -x test --no-daemon
 
       - name: Upload JAR
         uses: actions/upload-artifact@v4
