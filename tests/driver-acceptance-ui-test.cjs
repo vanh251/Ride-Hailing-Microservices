@@ -27,10 +27,10 @@ async (page) => {
     });
     const rider = await context.newPage(), driverPage = await context.newPage();
     await rider.goto('http://127.0.0.1:8766/demo/rider.html');
-    await rider.locator('#status-title').filter({hasText: 'Chờ tài xế xác nhận'}).waitFor();
+    await rider.locator('#status-title').filter({hasText: 'Chờ tài xế nhận chuyến'}).waitFor();
     await rider.locator('#timeline li.current').filter({hasText: 'Chờ tài xế xác nhận'}).waitFor();
     await rider.waitForTimeout(3500);
-    if (await rider.locator('#status-title').textContent() !== 'Chờ tài xế xác nhận') throw new Error('Polling skipped driver acceptance');
+    if (await rider.locator('#status-title').textContent() !== 'Chờ tài xế nhận chuyến') throw new Error('Polling skipped driver acceptance');
     await driverPage.goto('http://127.0.0.1:8766/demo/driver.html');
     await driverPage.locator('#accept').waitFor({state: 'visible'});
     if (await driverPage.locator('#start').isVisible()) throw new Error('Start visible before acceptance');

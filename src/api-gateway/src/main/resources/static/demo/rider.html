@@ -12,7 +12,7 @@
   <link rel="stylesheet" href="./ride.css">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 </head>
-<body class="app">
+<body class="app ride-ui">
   <svg class="svg-defs" aria-hidden="true"><defs>
     <symbol id="i-car" viewBox="0 0 24 24"><path d="m5 11 2-5.5h10L19 11M4 11h16v7H4zM7 18v2m10-2v2M7.5 14.5h1m7 0h1"/></symbol>
     <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8M10 20a2 2 0 0 0 4 0"/></symbol>
@@ -47,15 +47,15 @@
         <h2>Địa điểm gợi ý</h2>
         <div class="chips" id="places"></div>
       </div>
-      <div class="vehicle"><svg class="icon"><use href="#i-car"/></svg><div><strong>Đi Car</strong><small id="nearby-count">Đang tìm xe quanh đây…</small></div></div>
+      <div class="vehicle"><svg class="icon"><use href="#i-car"/></svg><div><strong>Ô tô 4 chỗ</strong><small id="nearby-count">Đang tìm xe quanh đây…</small></div></div>
       <p id="nearest-driver" class="location-summary" role="status"></p>
       <button id="refresh-nearby" class="btn ghost small" type="button">Cập nhật xe gần đây</button>
       <div class="fare">
-        <div><small>Giá chuyến đi</small><strong id="fare">—</strong></div>
+        <div><small>Giá dự kiến</small><strong id="fare">—</strong></div>
         <div class="meta" id="fare-meta">Chọn đủ hai điểm<br>để xem giá</div>
       </div>
       <button id="book" class="btn primary block" disabled>Đặt xe</button>
-      <p class="hint">Thanh toán bằng ví Đi sau khi hoàn thành chuyến đi.</p>
+      <p class="hint">Thanh toán sau khi hoàn thành chuyến đi.</p>
     </section>
 
     <section id="track" class="sheet" aria-labelledby="status-title" hidden>
@@ -104,15 +104,21 @@
       ];
       const SUBTITLE = {
         SEARCHING: 'Hệ thống đang tìm tài xế gần bạn nhất.',
-        ASSIGNING: 'Đã tìm thấy tài xế, đang chờ tài xế xác nhận.',
+        ASSIGNING: 'Hệ thống đang xác nhận tài xế cho chuyến đi.',
         ASSIGNED: 'Tài xế đã nhận chuyến và đang đến điểm đón.',
         IN_PROGRESS: 'Bạn đang trên đường đến điểm đến.',
-        COMPLETED: 'Chuyến đã kết thúc. Vui lòng thanh toán để hoàn tất.',
+        COMPLETED: 'Bạn đã đến nơi. Vui lòng thanh toán để hoàn tất chuyến đi.',
         PAID: 'Thanh toán thành công. Cảm ơn bạn đã đi cùng Đi.',
         CANCELLED: 'Chuyến đã được hủy.',
-        PAYMENT_FAILED: 'Thanh toán không thành công. Vui lòng liên hệ hỗ trợ.',
+        PAYMENT_FAILED: 'Vui lòng kiểm tra thông tin thanh toán hoặc liên hệ hỗ trợ.',
       };
-      const PILL = {SEARCHING: 'warn live', ASSIGNING: 'warn live', ASSIGNED: 'ok live', IN_PROGRESS: 'ok live', COMPLETED: 'warn live', PAID: 'ok', CANCELLED: 'bad', PAYMENT_FAILED: 'bad'};
+      const TITLE = {
+        SEARCHING: 'Đang tìm tài xế', ASSIGNING: 'Đang ghép tài xế',
+        ASSIGNED: 'Tài xế đang đến', IN_PROGRESS: 'Đang trên chuyến đi',
+        COMPLETED: 'Chuyến đi hoàn thành', PAID: 'Đã thanh toán',
+        CANCELLED: 'Chuyến đi đã hủy', PAYMENT_FAILED: 'Thanh toán chưa thành công',
+      };
+      const PILL = {SEARCHING: 'warn live', ASSIGNING: 'warn live', ASSIGNED: 'ok live', IN_PROGRESS: 'ok live', COMPLETED: 'warn live', PAID: 'ok', CANCELLED: 'neutral', PAYMENT_FAILED: 'bad'};
       // Acceptance is persisted by the trip API; reservation notifications arrive separately.
       const STATUS_TOAST = {ASSIGNING: 'info', ASSIGNED: 'success'};
       const NOTE_KIND = {DriverAssignmentConfirmed: 'success', PaymentSucceeded: 'success', PaymentFailed: 'error', TripCancelled: 'warn'};
@@ -194,9 +200,9 @@
         line = null;
         if (route.pickup && route.destination) {
           line = roadPoints
-            ? L.polyline(roadPoints, {color: '#0a8f4f', weight: 6, opacity: .9, lineCap: 'round', lineJoin: 'round'}).addTo(map)
+            ? L.polyline(roadPoints, {color: '#286348', weight: 6, opacity: .9, lineCap: 'round', lineJoin: 'round'}).addTo(map)
             : L.polyline([[route.pickup.latitude, route.pickup.longitude], [route.destination.latitude, route.destination.longitude]],
-              {color: '#0a8f4f', weight: 5, opacity: .85, dashArray: '2 10', lineCap: 'round'}).addTo(map);
+              {color: '#286348', weight: 5, opacity: .85, dashArray: '2 10', lineCap: 'round'}).addTo(map);
           map.fitBounds(line.getBounds(), {paddingTopLeft: [innerWidth > 760 ? 440 : 40, 60], paddingBottomRight: [60, innerWidth > 760 ? 60 : innerHeight * .6]});
         }
       }
@@ -283,9 +289,10 @@
             .then(result => { if (trip?.tripId === nextTripId) drawLine(result.routePoints); }).catch(() => {});
         }
         $('status-pill').className = `status-pill ${PILL[trip.status] || ''}`;
-        $('status-pill').textContent = TERMINAL.has(trip.status) ? 'Đã kết thúc' : 'Đang diễn ra';
-        $('status-title').textContent = statusText(trip.status);
-        $('status-sub').textContent = SUBTITLE[trip.status] || '';
+        $('status-pill').textContent = trip.status === 'COMPLETED' ? 'Chờ thanh toán' : TERMINAL.has(trip.status) ? 'Đã kết thúc' : 'Đang diễn ra';
+        const waitingForAcceptance = trip.status === 'ASSIGNING' && Boolean(trip.driverId);
+        $('status-title').textContent = waitingForAcceptance ? 'Chờ tài xế nhận chuyến' : (TITLE[trip.status] || statusText(trip.status));
+        $('status-sub').textContent = waitingForAcceptance ? 'Đã ghép tài xế. Chuyến đi đang chờ tài xế xác nhận nhận chuyến.' : (SUBTITLE[trip.status] || '');
         const index = stageIndex(trip.status);
         $('timeline').hidden = index < 0;
         $('timeline').innerHTML = STAGES.map(([, label], i) => `<li class="${i < index || trip.status === 'PAID' ? 'done' : i === index ? 'current' : ''}">${esc(label)}</li>`).join('');
@@ -358,12 +365,12 @@
           const icon = pinIcon('car');
           if (index === 0) icon.options.className += ' nearest-car';
           L.marker([driver.location.latitude, driver.location.longitude], {icon, title})
-            .bindPopup(`${esc(driver.fullName || title)} · ${driver.distanceKm.toFixed(2)} km đường chim bay`).addTo(driversLayer);
+            .bindPopup(`${esc(driver.fullName || title)} · ${driver.distanceKm.toFixed(2)} km`).addTo(driversLayer);
         });
         $('nearby-count').textContent = ordered.length ? `${ordered.length} tài xế sẵn sàng trong bán kính 3 km` : 'Chưa có tài xế sẵn sàng gần đây';
         const closest = ordered[0];
         $('nearest-driver').textContent = closest
-          ? `Gần nhất: ${closest.fullName || 'Tài xế'} · ${closest.distanceKm.toFixed(2)} km đường chim bay ${route.pickup ? 'từ điểm đón' : 'từ tâm bản đồ'}. Hệ thống tự ghép khi đặt xe.`
+          ? `Gần nhất: ${closest.fullName || 'Tài xế'} · ${closest.distanceKm.toFixed(2)} km ${route.pickup ? 'từ điểm đón' : 'từ tâm bản đồ'}. Hệ thống tự ghép khi đặt xe.`
           : 'Bạn vẫn có thể đặt xe để hệ thống tìm tài xế.';
       }
 
