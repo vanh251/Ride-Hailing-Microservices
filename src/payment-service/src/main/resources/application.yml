@@ -10,6 +10,10 @@ spring:
     username: ${SPRING_DATASOURCE_USERNAME:postgres}
     password: ${SPRING_DATASOURCE_PASSWORD:postgres}
     driver-class-name: org.postgresql.Driver
+    hikari:
+      # Fail fast when payment_db is down so a Kafka retry follows the 1s/2s/4s backoff of docs/events.md §8
+      # instead of waiting 30s per attempt
+      connection-timeout: ${DB_CONNECTION_TIMEOUT_MS:5000}
 
   jpa:
     hibernate:
@@ -21,11 +25,23 @@ spring:
     consumer:
       group-id: payment-service-group
       auto-offset-reset: earliest
+      enable-auto-commit: false
       key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
       value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
     producer:
       key-serializer: org.apache.kafka.common.serialization.StringSerializer
       value-serializer: org.apache.kafka.common.serialization.StringSerializer
+    listener:
+      ack-mode: manual_immediate
+
+payment:
+  simulation:
+    # none | always | rate (docs/SRS.md §5.6 simulate payment failure)
+    failure-mode: ${PAYMENT_FAILURE_MODE:none}
+    failure-rate: ${PAYMENT_FAILURE_RATE:0.0}
+  outbox:
+    poll-interval-ms: ${PAYMENT_OUTBOX_POLL_INTERVAL_MS:1000}
+    send-timeout-ms: ${PAYMENT_OUTBOX_SEND_TIMEOUT_MS:5000}
 
 management:
   endpoints:
@@ -39,6 +55,11 @@ management:
     metrics:
       export:
         enabled: true
+  metrics:
+    distribution:
+      # Latency buckets for the P95 panel of the Grafana dashboard
+      percentiles-histogram:
+        http.server.requests: true
 
 logging:
   level:
@@ -52,4 +73,9 @@ springdoc:
     path: /v3/api-docs
   swagger-ui:
     path: /swagger-ui.html
+
+internal:
+  api-key: ${INTERNAL_API_KEY:local-dev-internal-api-key}
+jwt:
+  secret: ${JWT_SECRET:dGhpc19pc19hX3Zlcnlfc2VjdXJlX2tleV9mb3JfaHMyNTZfamF2YV9zcHJpbmdfYm9vdF9kczAzX3JpZGVfaGFpbGluZw==}
 

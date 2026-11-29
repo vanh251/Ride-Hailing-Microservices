@@ -42,6 +42,9 @@ public class TripResponse {
     @Schema(description = "Final calculated fare upon completion in VND", example = "47500")
     private BigDecimal finalFare;
 
+    @Schema(description = "Fare currency", example = "VND")
+    private String currency;
+
     @Schema(description = "Distributed trace correlation ID", example = "corr-550e8400-e29b-41d4-a716-446655440000")
     private String correlationId;
 
@@ -50,6 +53,9 @@ public class TripResponse {
 
     @Schema(description = "Timestamp when trip was last updated")
     private Instant updatedAt;
+
+    @Schema(description = "Timestamp when driver explicitly accepted the trip; absent while awaiting acceptance")
+    private Instant acceptedAt;
 
     @Schema(description = "Timestamp when driver started trip")
     private Instant startedAt;

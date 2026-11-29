@@ -1,0 +1,188 @@
+/* Map and route details for this page. */
+.zone-select-wrap {
+      margin-bottom: 12px;
+    }
+    .zone-select-wrap label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink);
+      margin-bottom: 6px;
+    }
+    .zone-select-wrap select {
+      width: 100%;
+      padding: 9px 12px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-s);
+      font-family: inherit;
+      font-size: 13.5px;
+      background: var(--surface);
+      color: var(--ink);
+    }
+    .custom-pin-wrap {
+      background: none !important;
+      border: none !important;
+    }
+    .custom-pin {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      color: #fff;
+      font-weight: 700;
+      font-size: 11px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 2px solid #fff;
+      box-shadow: 0 3px 8px rgba(0,0,0,0.35);
+      cursor: pointer;
+      user-select: none;
+    }
+    .custom-pin.pin-pickup-a { background: #059669; }
+    .custom-pin.pin-dest-a { background: #dc2626; }
+    .custom-pin.pin-pickup-b { background: #7c3aed; }
+    .custom-pin.pin-dest-b { background: #db2777; }
+    .custom-pin.pin-driver {
+      width: 34px;
+      height: 34px;
+      background: #0f172a;
+      color: #38bdf8;
+      border: 2.5px solid #fff;
+    }
+    .custom-pin.pin-driver .icon {
+      width: 18px;
+      height: 18px;
+      fill: currentColor;
+    }
+    .tip-custom {
+      font-family: inherit !important;
+      font-size: 11.5px !important;
+      padding: 4px 8px !important;
+      border-radius: 6px !important;
+      border: none !important;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.18) !important;
+      white-space: nowrap !important;
+    }
+    .tip-pin-pickup-a { background: #ecfdf5 !important; color: #065f46 !important; border-left: 3px solid #059669 !important; }
+    .tip-pin-dest-a { background: #fef2f2 !important; color: #991b1b !important; border-left: 3px solid #dc2626 !important; }
+    .tip-pin-pickup-b { background: #f5f3ff !important; color: #5b21b6 !important; border-left: 3px solid #7c3aed !important; }
+    .tip-pin-dest-b { background: #fdf2f8 !important; color: #9d174d !important; border-left: 3px solid #db2777 !important; }
+    .tip-driver { background: #0f172a !important; color: #f8fafc !important; border-left: 3px solid #38bdf8 !important; font-weight: 600 !important; }
+    .route-meta {
+      margin-top: 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      font-size: 11px;
+      color: var(--ink-2);
+      line-height: 1.35;
+    }
+    .route-item {
+      display: flex;
+      align-items: baseline;
+      gap: 4px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .badge-dot {
+      display: inline-block;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    .dot-pickup-a { background: #059669; }
+    .dot-dest-a { background: #dc2626; }
+    .dot-pickup-b { background: #7c3aed; }
+    .dot-dest-b { background: #db2777; }
+    .dot-driver { background: #38bdf8; }
+    .assigned-driver-tag {
+      font-size: 11px;
+      color: var(--blue, #0284c7);
+      font-weight: 600;
+      margin-top: 2px;
+    }
+
+/* Local to the concurrency demo; passenger and driver screens use ride.css. */
+.demo-app { --green: #286348; --green-strong: #1e4d38; --green-soft: #edf3ef; --ink: #242b27; --muted: #657069; --line: #dce1dc; --radius: 6px; --radius-s: 5px; background: #f8f9f6; }
+.demo-app .topbar { padding: 0 28px; }
+.demo-app .brand { font-size: 17px; font-weight: 600; letter-spacing: -.3px; }
+.demo-app .brand-mark { border-radius: 5px; width: 34px; height: 34px; font-weight: 700; }
+.demo-app .brand small { display: block; margin-top: 2px; font-size: 11px; font-weight: 400; letter-spacing: 0; }
+.demo-label { font-size: 12px; color: var(--muted); }
+.demo-app .stage { display: grid; grid-template-columns: 410px minmax(0, 1fr); }
+.demo-app .sheet { position: relative; grid-column: 1; grid-row: 1; inset: auto; width: auto; max-height: none; border-radius: 0; box-shadow: none; border-right: 1px solid var(--line); padding: 26px 24px; gap: 18px; background: #fdfdfa; }
+.demo-app .sheet::before { display: none; }
+.demo-app .sheet-section { gap: 8px; }
+.eyebrow { font-size: 10px; letter-spacing: 1.4px; font-weight: 600; color: var(--muted); }
+.demo-app h1 { font-size: 25px; font-weight: 600; letter-spacing: -.8px; }
+.demo-app .muted { font-size: 13px; line-height: 1.7; }
+.scenario-note { font-size: 11px; line-height: 1.65; color: var(--muted); border-left: 2px solid #b7c6ba; padding-left: 10px; }
+.demo-app .zone-select-wrap { margin: 0; }
+.demo-app .zone-select-wrap label { font-size: 12px; }
+.demo-app .zone-select-wrap select { padding: 10px; font-size: 13px; }
+.demo-app .steps { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.demo-app .steps li:last-child { grid-column: 1 / -1; }
+.demo-app .btn { min-height: 40px; font-size: 12px; padding: 0 10px; border-radius: 5px; box-shadow: none; transition: background-color .15s; }
+.demo-app .btn:hover:not(:disabled), .demo-app .btn:active:not(:disabled) { transform: none; }
+.demo-app .steps li:last-child .btn { min-height: 32px; background: transparent; }
+.demo-app button:disabled { opacity: 1; color: #767e78; background: #ebeee9; border-color: #dfe4dd; }
+.demo-app .verdict { padding: 12px; font-size: 12px; line-height: 1.6; font-weight: 500; border-left: 3px solid #b7c6ba; }
+.demo-app .verdict.ok { border-color: var(--green); }
+.demo-app .verdict.bad { border-color: var(--red); }
+.section-title { font-size: 12px; font-weight: 600; margin-bottom: -8px; }
+.demo-app .race-grid { grid-template-columns: 1fr; gap: 0; border-top: 1px solid var(--line); }
+.demo-app .race-card { border: 0; border-bottom: 1px solid var(--line); border-radius: 0; padding: 14px 0; gap: 5px; }
+.demo-app .race-card small { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--ink); }
+.demo-app .race-card strong { font-size: 12px; font-weight: 500; }
+.person-mark { display: inline-grid; place-items: center; width: 21px; height: 21px; font-size: 11px; background: #e8efe9; color: #286348; border-radius: 3px; font-weight: 600; }
+.customer-b .person-mark { background: #f7ecdc; color: #925f24; }
+.demo-app .route-meta { margin: 2px 0 0; font-size: 11px; gap: 6px; }
+.demo-app .route-item { white-space: normal; overflow: visible; line-height: 1.5; }
+.demo-app .route-item strong { font-size: inherit; flex-shrink: 0; }
+.demo-app .route-item .badge-dot { margin-top: 5px; }
+.demo-app .mono { font-size: 10px; }
+.demo-app .mono:empty, .demo-app .assigned-driver-tag:empty { display: none; }
+.demo-app .technical { border-bottom: 1px solid var(--line); padding-bottom: 12px; font-size: 12px; }
+.technical summary { cursor: pointer; color: var(--ink-2); font-weight: 500; }
+.technical .command, .technical .log { margin-top: 12px; }
+.technical .hint { font-size: 11px; line-height: 1.6; margin-top: 8px; color: var(--muted); }
+.demo-app .command { flex-wrap: wrap; }
+.demo-app .log { font-size: 11px; }
+.map-panel { grid-column: 2; grid-row: 1; min-width: 0; min-height: 0; position: relative; display: grid; grid-template-rows: auto 1fr auto; }
+.map-heading { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 18px 24px; background: #f8f9f6; border-bottom: 1px solid var(--line); }
+.map-heading h2 { margin-top: 4px; font-size: 16px; font-weight: 500; }
+.map-note { font-size: 11px; color: var(--muted); white-space: nowrap; }
+.demo-app .map { position: relative; inset: auto; z-index: 0; min-height: 0; }
+.map-legend { display: flex; align-items: center; gap: 20px; padding: 13px 24px; font-size: 11px; background: #f8f9f6; border-top: 1px solid var(--line); flex-wrap: wrap; }
+.map-legend span { display: flex; align-items: center; gap: 7px; }
+.map-legend span:last-child { margin-left: auto; color: var(--muted); }
+.map-legend i { width: 8px; height: 8px; border-radius: 50%; }
+.legend-a { background: #286348; }
+.legend-b { background: #a66b28; }
+.legend-driver { background: #333e37; }
+.demo-app .custom-pin { width: 32px; height: 32px; font-size: 9px; box-shadow: 0 1px 4px #0003; }
+.demo-app .pin-pickup-a { background: #286348; }
+.demo-app .pin-dest-a { background: #fff; color: #286348; border-color: #286348; }
+.demo-app .pin-pickup-b { background: #a66b28; }
+.demo-app .pin-dest-b { background: #fff; color: #a66b28; border-color: #a66b28; }
+.demo-app .pin-driver { background: #333e37; color: #fff; }
+.demo-app .pin-driver .icon { fill: none; }
+.demo-app .dot-pickup-a, .demo-app .dot-dest-a { background: #286348; }
+.demo-app .dot-pickup-b, .demo-app .dot-dest-b { background: #a66b28; }
+.demo-app .dot-driver { background: #333e37; }
+@media (max-width: 1000px) { .demo-app .stage { grid-template-columns: 350px minmax(0, 1fr); } .demo-app .sheet { padding: 22px 18px; } .map-legend { gap: 12px; padding: 12px; } .map-legend span:last-child { width: 100%; margin-left: 0; } }
+@media (max-width: 700px) {
+  .demo-app { height: auto; min-height: 100dvh; overflow: auto; grid-template-rows: 64px auto; }
+  .demo-app .topbar { padding: 0 16px; }
+  .demo-label { display: none; }
+  .demo-app .brand { font-size: 14px; }
+  .demo-app .stage { display: flex; flex-direction: column; }
+  .map-panel { order: 0; height: 390px; flex: none; }
+  .map-heading { padding: 14px 16px; }
+  .demo-app .sheet { order: 1; overflow: visible; max-height: none; border: 0; padding: 24px 20px; }
+  .map-legend { font-size: 10px; padding: 10px 16px; }
+  .map-legend span:last-child { display: none; }
+  .demo-app .leaflet-control-zoom { display: block; }
+}

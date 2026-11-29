@@ -108,6 +108,8 @@ services:
       KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
       KAFKA_LOG_DIRS: '/tmp/kraft-combined-logs'
       CLUSTER_ID: 'MkU3OEVBNTcwNTJENDM2Qk'
+      # Topics are created by kafka-init with the partition counts of docs/events.md §3
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: 'false'
     volumes:
       - kafka_data:/tmp/kraft-combined-logs
     healthcheck:
@@ -116,6 +118,39 @@ services:
       timeout: 10s
       retries: 5
       start_period: 15s
+    networks:
+      - ride-hailing-network
+
+  # Creates the 8 topics of docs/events.md §3 (3 partitions, DLQ 1 partition), then exits
+  kafka-init:
+    image: apache/kafka:3.8.0
+    container_name: kafka-init
+    depends_on:
+      kafka:
+        condition: service_healthy
+    environment:
+      KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+    volumes:
+      - ./scripts/kafka/create-topics.sh:/scripts/create-topics.sh:ro
+    entrypoint: ["bash", "/scripts/create-topics.sh"]
+    restart: "no"
+    networks:
+      - ride-hailing-network
+
+  # Web view of topics, messages and consumer lag (docs/operations.md §2), read-only for demos
+  kafka-ui:
+    image: provectuslabs/kafka-ui:latest
+    container_name: kafka-ui
+    ports:
+      - "${KAFKA_UI_PORT:-8090}:8080"
+    environment:
+      KAFKA_CLUSTERS_0_NAME: ds03
+      KAFKA_CLUSTERS_0_BOOTSTRAPSERVERS: kafka:9092
+      # Nobody can delete topics or reset offsets from the UI during a demo
+      KAFKA_CLUSTERS_0_READONLY: "true"
+    depends_on:
+      kafka:
+        condition: service_healthy
     networks:
       - ride-hailing-network
 
@@ -138,6 +173,37 @@ services:
     networks:
       - ride-hailing-network
 
+  loki:
+    image: grafana/loki:3.7.10
+    container_name: loki
+    command: ["-config.file=/etc/loki/loki.yml"]
+    volumes:
+      - ./deploy/monitoring/loki/loki.yml:/etc/loki/loki.yml:ro
+      - loki_data:/loki
+    restart: unless-stopped
+    networks:
+      - ride-hailing-network
+
+  alloy:
+    image: grafana/alloy:v1.22.0
+    container_name: alloy
+    user: "0:0"
+    command:
+      - run
+      - --storage.path=/var/lib/alloy/data
+      - /etc/alloy/config.alloy
+    environment:
+      COMPOSE_PROJECT_NAME: ${COMPOSE_PROJECT_NAME:-ds-project}
+    volumes:
+      - ./deploy/monitoring/alloy/config.alloy:/etc/alloy/config.alloy:ro
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - alloy_data:/var/lib/alloy/data
+    depends_on:
+      - loki
+    restart: unless-stopped
+    networks:
+      - ride-hailing-network
+
   grafana:
     image: grafana/grafana:11.2.0
     container_name: grafana
@@ -148,7 +214,7 @@ services:
       GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:-admin_secure_password_123}
       GF_USERS_ALLOW_SIGN_UP: "false"
     volumes:
-      - ./deploy/monitoring/grafana/provisioning/datasources/prometheus.yml:/etc/grafana/provisioning/datasources/prometheus.yml:ro
+      - ./deploy/monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
       - grafana_data:/var/lib/grafana
     depends_on:
       - prometheus
@@ -172,6 +238,11 @@ services:
       SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:-postgres_secure_password_123}
       JWT_SECRET: ${JWT_SECRET:-dGhpc19pc19hX3Zlcnlfc2VjdXJlX2tleV9mb3JfaHMyNTZfamF2YV9zcHJpbmdfYm9vdF9kczAzX3JpZGVfaGFpbGluZw==}
       JWT_EXPIRATION_MS: ${JWT_EXPIRATION_MS:-86400000}
+      SEED_DATA_ENABLED: ${SEED_DATA_ENABLED:-true}
+      SEED_USER_PASSWORD: ${SEED_USER_PASSWORD:-Demo@12345}
+      # Driver registration calls driver-service; no depends_on so passenger registration works without it
+      DRIVER_SERVICE_URL: http://driver-service:8082
+      INTERNAL_API_KEY: ${INTERNAL_API_KEY:-local-dev-internal-api-key}
     depends_on:
       identity-db:
         condition: service_healthy
@@ -196,9 +267,19 @@ services:
       SPRING_DATASOURCE_URL: jdbc:postgresql://driver-db:5432/driver_db
       SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER:-postgres}
       SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:-postgres_secure_password_123}
+      INTERNAL_API_KEY: ${INTERNAL_API_KEY:-local-dev-internal-api-key}
+      # Must be identity-service's JWT_SECRET: driver-service verifies the tokens it issues
+      JWT_SECRET: ${JWT_SECRET:-dGhpc19pc19hX3Zlcnlfc2VjdXJlX2tleV9mb3JfaHMyNTZfamF2YV9zcHJpbmdfYm9vdF9kczAzX3JpZGVfaGFpbGluZw==}
+      SEED_DATA_ENABLED: ${SEED_DATA_ENABLED:-true}
+      # Consumes trip-events: DriverAssigned, TripCompleted, TripCancelled (docs/events.md §5)
+      SPRING_KAFKA_BOOTSTRAP_SERVERS: kafka:9092
     depends_on:
       driver-db:
         condition: service_healthy
+      kafka:
+        condition: service_healthy
+      kafka-init:
+        condition: service_completed_successfully
     healthcheck:
       test: ["CMD-SHELL", "curl -f http://localhost:8082/actuator/health || exit 1"]
       interval: 15s
@@ -221,11 +302,14 @@ services:
       SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER:-postgres}
       SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:-postgres_secure_password_123}
       SPRING_KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+      INTERNAL_API_KEY: ${INTERNAL_API_KEY:-local-dev-internal-api-key}
     depends_on:
       trip-db:
         condition: service_healthy
       kafka:
         condition: service_healthy
+      kafka-init:
+        condition: service_completed_successfully
     healthcheck:
       test: ["CMD-SHELL", "curl -f http://localhost:8083/actuator/health || exit 1"]
       interval: 15s
@@ -249,11 +333,14 @@ services:
       SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:-postgres_secure_password_123}
       SPRING_KAFKA_BOOTSTRAP_SERVERS: kafka:9092
       DRIVER_SERVICE_URL: http://driver-service:8082
+      INTERNAL_API_KEY: ${INTERNAL_API_KEY:-local-dev-internal-api-key}
     depends_on:
       matching-db:
         condition: service_healthy
       kafka:
         condition: service_healthy
+      kafka-init:
+        condition: service_completed_successfully
       driver-service:
         condition: service_healthy
     healthcheck:
@@ -296,11 +383,17 @@ services:
       SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER:-postgres}
       SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:-postgres_secure_password_123}
       SPRING_KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+      PAYMENT_FAILURE_MODE: ${PAYMENT_FAILURE_MODE:-none}
+      PAYMENT_FAILURE_RATE: ${PAYMENT_FAILURE_RATE:-0.0}
+      JWT_SECRET: ${JWT_SECRET}
+      INTERNAL_API_KEY: ${INTERNAL_API_KEY}
     depends_on:
       payment-db:
         condition: service_healthy
       kafka:
         condition: service_healthy
+      kafka-init:
+        condition: service_completed_successfully
     healthcheck:
       test: ["CMD-SHELL", "curl -f http://localhost:8086/actuator/health || exit 1"]
       interval: 15s
@@ -323,6 +416,8 @@ services:
     depends_on:
       kafka:
         condition: service_healthy
+      kafka-init:
+        condition: service_completed_successfully
     healthcheck:
       test: ["CMD-SHELL", "curl -f http://localhost:8087/actuator/health || exit 1"]
       interval: 15s
@@ -344,6 +439,8 @@ services:
       - "${GATEWAY_PORT:-8080}:8080"
     environment:
       SERVER_PORT: 8080
+      # Must be identity-service's JWT_SECRET: the gateway verifies the tokens it issues
+      JWT_SECRET: ${JWT_SECRET:-dGhpc19pc19hX3Zlcnlfc2VjdXJlX2tleV9mb3JfaHMyNTZfamF2YV9zcHJpbmdfYm9vdF9kczAzX3JpZGVfaGFpbGluZw==}
       IDENTITY_SERVICE_URL: http://identity-service:8081
       DRIVER_SERVICE_URL: http://driver-service:8082
       TRIP_SERVICE_URL: http://trip-service:8083
@@ -392,3 +489,5 @@ volumes:
   kafka_data:
   prometheus_data:
   grafana_data:
+  loki_data:
+  alloy_data:

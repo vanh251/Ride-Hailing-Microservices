@@ -1,0 +1,24 @@
+{
+  "eventId": "e0000000-0000-4000-8000-000000000002",
+  "eventType": "DriverReserved",
+  "aggregateId": "550e8400-e29b-41d4-a716-446655440000",
+  "aggregateType": "Trip",
+  "producer": "matching-service",
+  "correlationId": "f47ac10b-58cc-4372-a567-0e02b2c3d479",
+  "causationId": "e0000000-0000-4000-8000-000000000001",
+  "schemaVersion": "1.0",
+  "occurredAt": "2026-09-30T10:00:05Z",
+  "payload": {
+    "tripId": "550e8400-e29b-41d4-a716-446655440000",
+    "passengerId": "a0000000-0000-4000-8000-000000000001",
+    "driverId": "d0000000-0000-4000-8000-000000000001",
+    "driverName": "Tran Van B",
+    "driverLocation": {
+      "latitude": 21.0290,
+      "longitude": 105.8545
+    },
+    "estimatedArrivalMin": 3,
+    "reservedUntil": "2026-09-30T10:00:35Z",
+    "reservationVersion": 6
+  }
+}
